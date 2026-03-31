@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bramz Dev</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+html{scroll-behavior:smooth;}
+body{background:#0f0f1a;color:white;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+.cursor,.cursor-glow{
+position:fixed;border-radius:50%;
+pointer-events:none;
+transform:translate(-50%,-50%);
+}
+.cursor{width:1px;height:1px;background:#8a5cff;z-index:9999;}
+.cursor-glow{width:1px;height:1px;background:rgba(138,92,255,0.2);filter:blur(1px);z-index:9998;}
+
+body.popup-active{overflow:hidden;}
+body.popup-active .cursor,
+body.popup-active .cursor-glow{opacity:0;}
+
+/* NAV */
+nav{
+position:fixed;top:0;width:100%;
+display:flex;justify-content:space-between;
+padding:20px 40px;
+background:rgba(0,0,0,0.3);
+backdrop-filter:blur(10px);
+z-index:1000;
+}
+nav h1{color:#8a5cff;}
+nav a{color:white;margin-left:20px;text-decoration:none;}
+
+/* HERO */
+.hero{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+text-align:center;
+}
+.hero h1{
+font-size:50px;
+background:linear-gradient(90deg,#8a5cff,#00d4ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.profile{
+width:110px;height:110px;border-radius:50%;
+margin-bottom:20px;
+border:3px solid #8a5cff;
+}
+
+/* BUTTON */
+.btn{
+margin-top:10px;
+padding:12px 25px;
+border:none;
+border-radius:30px;
+background:linear-gradient(90deg,#8a5cff,#00d4ff);
+color:white;
+cursor:pointer;
+text-decoration:none;
+}
+
+/* SECTION (NO TRANSFORM BIAR AMAN) */
+section{
+padding:100px 40px;
+opacity:0;
+transition:opacity 0.8s ease;
+position:relative;
+z-index:1;
+}
+section.show{
+opacity:1;
+}
+
+/* SKILLS */
+.skill{margin:20px 0;}
+.bar{
+height:10px;
+background:#222;
+border-radius:10px;
+overflow:hidden;
+margin-top:5px;
+}
+.fill{
+height:100%;
+background:linear-gradient(90deg,#8a5cff,#00d4ff);
+width:0;
+transition:1.5s;
+}
+
+/* PROJECT */
+.projects{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+.card{
+background:#1a1a2e;
+padding:20px;
+border-radius:20px;
+cursor:pointer;
+transition:0.3s;
+}
+.card:hover{transform:translateY(-10px);}
+
+/* CONTACT */
+.contact{text-align:center;}
+.contact-box{
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+margin-top:30px;
+}
+.contact-item{
+width:140px;height:140px;
+background:#1a1a2e;
+border-radius:20px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+transition:0.3s;
+}
+.contact-item:hover{
+background:linear-gradient(135deg,#8a5cff,#00d4ff);
+}
+
+/* POPUP (ANTI NABRAK FIX) */
+.popup{
+position:fixed;
+top:0;left:0;
+width:100vw;height:100vh;
+background:rgba(0,0,0,0.75);
+opacity:0;
+pointer-events:none;
+transition:0.3s;
+z-index:999999999;
+}
+.popup.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.popup-content{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) scale(0.9);
+
+background:#1a1a2e;
+padding:30px;
+border-radius:20px;
+width:90%;
+max-width:400px;
+text-align:center;
+
+transition:0.3s;
+}
+.popup.show .popup-content{
+transform:translate(-50%,-50%) scale(1);
+}
+
+.close{
+position:absolute;
+top:10px;
+right:15px;
+font-size:25px;
+cursor:pointer;
+}
+
+/* BG */
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+/* LOADER */
+#loader{
+position:fixed;
+inset:0;
+background:#0f0f1a;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:99999999;
+}
+
+/* TEXT */
+.loader-text{
+display:flex;
+gap:5px;
+font-size:40px;
+letter-spacing:10px;
+}
+
+.loader-text span{
+opacity:0;
+transform:translateY(20px);
+animation:up 0.5s forwards;
+}
+
+/* DELAY */
+.loader-text span:nth-child(1){animation-delay:0.1s;}
+.loader-text span:nth-child(2){animation-delay:0.2s;}
+.loader-text span:nth-child(3){animation-delay:0.3s;}
+.loader-text span:nth-child(4){animation-delay:0.4s;}
+.loader-text span:nth-child(5){animation-delay:0.5s;}
+.loader-text span:nth-child(6){animation-delay:0.6s;}
+.loader-text span:nth-child(7){animation-delay:0.7s;}
+
+.loader-line{
+width:230px;
+height:3px;
+margin-top:10px;
+background:linear-gradient(90deg,#8a5cff,#00d4ff);
+animation:load 1.2s infinite;
+transform-origin:left;
+}
+
+/* ANIMASI */
+@keyframes up{
+to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes load{
+0%{transform:scaleX(0);}
+50%{transform:scaleX(1);}
+100%{transform:scaleX(0);}
+}
+</style>
+</head>
+
+<body>
+<div id="loader">
+  <div class="loader-text">
+    <span>L</span>
+    <span>O</span>
+    <span>A</span>
+    <span>D</span>
+    <span>I</span>
+    <span>N</span>
+    <span>G</span>
+  </div>
+  <div class="loader-line"></div>
+</div>
+<div class="cursor"></div>
+<div class="cursor-glow"></div>
+<canvas id="bg"></canvas>
+
+<nav>
+<h1>Bramz</h1>
+<div>
+<a href="#">Home</a>
+<a href="#about">About</a>
+<a href="#skills">Skills</a>
+<a href="#project">Project</a>
+<a href="#contact">Contact</a>
+</div>
+</nav>
+
+<section class="hero">
+<img src="1.png" class="profile">
+<h1 id="typing"></h1>
+<p id="quote"></p>
+
+<button onclick="scrollToAbout()" class="btn">About</button>
+<button onclick="scrollToSection()" class="btn">Project</button>
+<button onclick="scrollToContact()" class="btn">Contact</button>
+</section>
+
+<section id="about">
+<h2>About Me</h2>
+<p>Seorang pelajar SMK N 1 Rembang jurusan Teknik Kendaraan Ringan (TKR) kelas 10. Aktif di Rohis, punya minat di dunia otomotif, dan menjadikan game sebagai hiburan sekaligus cara mengasah strategi. Terus berkembang, step by step.</p>
+</section>
+
+<section id="skills">
+<h2>My Skills</h2>
+
+<div class="skill">
+<p>Editing</p>
+<div class="bar"><div class="fill" data-width="90%"></div></div>
+</div>
+
+<div class="skill">
+<p>Desain Grafis</p>
+<div class="bar"><div class="fill" data-width="85%"></div></div>
+</div>
+
+<div class="skill">
+<p>Coding</p>
+<div class="bar"><div class="fill" data-width="75%"></div></div>
+</div>
+
+<div class="skill">
+<p>UI Design</p>
+<div class="bar"><div class="fill" data-width="80%"></div></div>
+</div>
+
+</section>
+
+<section id="project">
+<h2>Projects</h2>
+<div class="projects">
+
+<div class="card" onclick="openPopup('web buat ubah link jadi QR code cepet, gampang, siap scan.','.','https://build-barcode.vercel.app')">
+<h3>Web link to Qr</h3>
+</div>
+
+<div class="card" onclick="openPopup('dapetin kode HTML siap pakai cepet & gampang.','.','https://index-eight-snowy.vercel.app/')">
+<h3>Get Code Html</h3>
+</div>
+
+<div class="card" onclick="openPopup('klik, muncul kejutan keren','.','https://free-wifi-nine.vercel.app/')">
+<h3>Web Prank Wifi</h3>
+</div>
+
+<div class="card" onclick="openPopup('web portofolio terkeren','.','https://portofolio-dusky-nine-15.vercel.app/')">
+<h3>Web Portofolio</h3>
+</div>
+
+</div>
+</section>
+
+<section id="contact" class="contact">
+<h2>Contact Me</h2>
+<div class="contact-box">
+
+<div class="contact-item" onclick="openContact('@bramzz404','.','https://www.tiktok.com/@bramzz404?_r=1&_t=ZS-959LOOPcfAb')">
+<span>🎶</span>
+<p>Tiktok</p>
+</div>
+
+<div class="contact-item" onclick="openContact('085643516769','.','https://wa.me/62085643516769')">
+<span>💬</span>
+<p>WhatsApp</p>
+</div>
+
+<div class="contact-item" onclick="openContact('bramzz-969','.','https://github.com/bramzz-969')">
+<span>💻</span>
+<p>GitHub</p>
+</div>
+
+</div>
+</section>
+
+<!-- POPUP PROJECT -->
+<div id="popup" class="popup">
+<div class="popup-content">
+<span class="close" onclick="closePopup()">×</span>
+<h2 id="popup-title"></h2>
+<p id="popup-desc"></p>
+<a id="popup-link" target="_blank" class="btn">Kunjungi 🚀</a>
+</div>
+</div>
+
+<!-- POPUP CONTACT -->
+<div id="contactPopup" class="popup">
+<div class="popup-content">
+<span class="close" onclick="closeContact()">×</span>
+<h2 id="contact-title"></h2>
+<p id="contact-info"></p>
+<a id="contact-link" target="_blank" class="btn">Buka 🚀</a>
+</div>
+</div>
+
+<script>
+
+/* typing */
+let text="Hi, I'm Bramz — Web Developer";
+let i=0;
+(function typing(){
+if(i<text.length){
+document.getElementById("typing").innerHTML+=text[i++];
+setTimeout(typing,50);
+}
+})();
+
+/* quote */
+let q=[""];
+document.getElementById("quote").innerText=q[Math.floor(Math.random()*q.length)];
+
+/* scroll */
+function scrollToSection(){document.getElementById("project").scrollIntoView();}
+function scrollToAbout(){document.getElementById("about").scrollIntoView();}
+function scrollToContact(){document.getElementById("contact").scrollIntoView();}
+
+/* animasi section */
+let sections=document.querySelectorAll("section");
+window.addEventListener("scroll",()=>{
+sections.forEach(sec=>{
+if(sec.getBoundingClientRect().top < window.innerHeight*0.85){
+sec.classList.add("show");
+}
+});
+});
+
+/* animasi skill */
+window.addEventListener("scroll",()=>{
+document.querySelectorAll(".fill").forEach(bar=>{
+let rect=bar.getBoundingClientRect();
+if(rect.top < window.innerHeight){
+bar.style.width=bar.dataset.width;
+}
+});
+});
+
+/* cursor */
+let cursor=document.querySelector(".cursor");
+let glow=document.querySelector(".cursor-glow");
+let mx=0,my=0,px=0,py=0;
+
+document.addEventListener("mousemove",e=>{
+mx=e.clientX;my=e.clientY;
+});
+
+function loop(){
+px+=(mx-px)*0.15;
+py+=(my-py)*0.15;
+cursor.style.left=mx+"px";
+cursor.style.top=my+"px";
+glow.style.left=px+"px";
+glow.style.top=py+"px";
+requestAnimationFrame(loop);
+}
+loop();
+
+/* bg */
+const c=document.getElementById("bg");
+const ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+let p=[];
+for(let i=0;i<80;i++){
+p.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2,dx:Math.random()-0.5,dy:Math.random()-0.5});
+}
+(function anim(){
+ctx.clearRect(0,0,c.width,c.height);
+p.forEach(a=>{
+a.x+=a.dx;a.y+=a.dy;
+if(a.x<0||a.x>c.width)a.dx*=-1;
+if(a.y<0||a.y>c.height)a.dy*=-1;
+ctx.beginPath();
+ctx.arc(a.x,a.y,a.r,0,Math.PI*2);
+ctx.fillStyle="#8a5cff";
+ctx.fill();
+});
+requestAnimationFrame(anim);
+})();
+
+/* popup */
+function openPopup(t,d,l){
+document.body.classList.add("popup-active");
+document.getElementById("popup-title").innerText=t;
+document.getElementById("popup-desc").innerText=d;
+document.getElementById("popup-link").href=l;
+document.getElementById("popup").classList.add("show");
+}
+function closePopup(){
+document.body.classList.remove("popup-active");
+document.getElementById("popup").classList.remove("show");
+}
+
+/* contact */
+function openContact(t,i,l){
+document.body.classList.add("popup-active");
+document.getElementById("contact-title").innerText=t;
+document.getElementById("contact-info").innerText=i;
+document.getElementById("contact-link").href=l;
+document.getElementById("contactPopup").classList.add("show");
+}
+function closeContact(){
+document.body.classList.remove("popup-active");
+document.getElementById("contactPopup").classList.remove("show");
+}
+
+/* klik luar */
+window.onclick=e=>{
+if(e.target.id==="popup")closePopup();
+if(e.target.id==="contactPopup")closeContact();
+}
+window.addEventListener("load", () => {
+  const loader = document.getElementById("loader");
+
+  loader.style.transition = "opacity 5s ease";
+  loader.style.opacity = "1";
+
+  setTimeout(() => {
+    loader.remove();
+  }, 1800);
+});
+</script>
+
+</body>
+</html>
